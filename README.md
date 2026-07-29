@@ -1,62 +1,93 @@
-# Treasury-Liquidity-Stress-Intelligence-TLSI-
-Built an AI-driven treasury risk platform using FastAPI, React, Prophet, and XGBoost to forecast liquidity and detect financial stress. Implemented anomaly detection (Isolation Forest) and simulated banking shocks (Deposit Runs) on synthetic datasets to proactively monitor cash-flow and support strategic funding decisions.
-# 🏦 Treasury Liquidity Stress Intelligence (TLSI)
+# Treasury Liquidity Stress Intelligence (TLSI)
 
-![TLSI Banner](docs/banner.png)
+TLSI is a full-stack treasury risk platform with a FastAPI backend and React frontend for liquidity forecasting, stress simulation, and anomaly monitoring.
 
-## 📌 Overview
-An enterprise-grade AI platform enabling banking treasury teams to proactively monitor liquidity positions, forecast short-term cash flows, and identify financial stress. This system provides interactive decision support for strategic funding and risk mitigation.
+## Tech Stack
+- **Frontend:** React + TypeScript + Vite
+- **Backend:** FastAPI + SQLAlchemy
+- **Database:** PostgreSQL (Docker) / SQLite (default local fallback)
+- **ML Service Layer:** Forecast, stress, and anomaly adapters with model registry fallback
+- **DevOps:** Docker Compose + GitHub Actions CI
 
-## 🏗 System Architecture
+## Monorepo Structure
+- `/frontend` - React dashboard (forecast, stress, anomaly pages)
+- `/backend` - FastAPI API, services, models, migrations, tests
+- `/data` - Data artifacts and synthetic dataset placeholders
+- `/infra` - Release checklist and rollback procedures
+- `/.github/workflows` - CI pipeline
 
-![Architecture Diagram](docs/architecture_diagram.png)
+## API Contracts
+All APIs are versioned under `/api/v1`.
 
-*Workflow: Synthetic data ingestion (PostgreSQL) → Predictive Engine (Prophet/XGBoost) → Stress Simulator → FastAPI Backend → React.js Dashboard.*
+- `GET /health` - service health
+- `GET /metrics` - request counters
+- `GET /forecast?horizon_days=7` - liquidity forecast response
+- `POST /stress/simulate` - stress simulation by scenario
+- `GET /anomalies?limit=10` - anomaly list
 
-## 📊 Dashboard Previews
+Role header:
+- `X-Role: analyst` for forecast and anomaly endpoints
+- `X-Role: admin` for stress simulation endpoint
 
-### 1. Liquidity Forecasting
-![Forecasting Dashboard](docs/forecasting.png)
-*Automated pipelines using Prophet and XGBoost to predict short-term cash flow, liquidity coverage, and future funding requirements.*
+## Local Development
 
-### 2. Configurable Stress Testing
-![Stress Testing](docs/stress_testing.png)
-*Simulates severe financial scenarios based on banking risk management principles, including Deposit Runs, Funding Freezes, and Market Shocks.*
-
-### 3. Anomaly Detection
-![Anomaly Detection](docs/anomaly_detection.png)
-*Unsupervised machine learning (Isolation Forest) flags abnormal liquidity behavior and unusual treasury events in real-time.*
-
-## ⚙️ Tech Stack
-* **Frontend:** React.js
-* **Backend:** Python, FastAPI, REST APIs
-* **Machine Learning:** XGBoost, Prophet, Scikit-learn (Isolation Forest)
-* **Database:** PostgreSQL
-* **Deployment & DevOps:** Docker, Git
-
-## 🚀 Local Installation & Setup
-
+### Option A: Docker Compose
 ```bash
-# Clone the repository
-git clone [https://github.com/Bitu-Singh-Rathoud/Treasury-Liquidity-Stress-Intelligence.git](https://github.com/Bitu-Singh-Rathoud/Treasury-Liquidity-Stress-Intelligence.git)
-cd Treasury-Liquidity-Stress-Intelligence
-
-# Start the application stack using Docker
 docker-compose up --build
+```
+- Frontend: `http://localhost:4173`
+- Backend: `http://localhost:8000`
 
+### Option B: Run Services Separately
+Backend:
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-Project Structure
-/frontend - React.js user interface and components.
+Frontend:
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-/backend - FastAPI server, API endpoints, and ML inference logic.
+## Environment Strategy
+Environment templates are provided at repository root:
+- `.env.dev`
+- `.env.stage`
+- `.env.prod`
 
-/data - Synthetic banking transaction datasets and stress matrices.
+Backend-specific defaults are in `backend/.env.example`.
 
-/notebooks - Jupyter notebooks containing model training and exploratory data analysis.
+## Database and Migrations
+- SQLAlchemy models are auto-created at startup for local development.
+- Baseline SQL schema is in `backend/migrations/001_init.sql`.
 
-🔮 Future Scope
-Live Data Integration: Hook into real-time financial market data APIs for live macroeconomic indicators.
+## Testing and Quality
+Backend:
+```bash
+cd backend
+ruff check app tests
+pytest
+```
 
-Explainable AI (XAI): Implement SHAP values to interpret XGBoost forecasting drivers for compliance and auditing teams.
+Frontend:
+```bash
+cd frontend
+npm run lint
+npm run test
+npm run build
+```
 
-Automated CI/CD: Pipeline integration for continuous model retraining and drift detection.
+## CI/CD
+GitHub Actions workflow (`.github/workflows/ci.yml`) runs:
+- Backend lint + tests
+- Frontend lint + tests + build
+
+## Release Safety
+- Release checklist: `infra/release-checklist.md`
+- Rollback playbook: `infra/rollback-procedure.md`
