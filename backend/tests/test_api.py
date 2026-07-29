@@ -1,8 +1,18 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app.db.base import Base
+from app.db.session import engine
 from app.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def create_tables():
+    Base.metadata.create_all(bind=engine)
+    yield
+    Base.metadata.drop_all(bind=engine)
 
 
 def test_health():

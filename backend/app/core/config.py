@@ -20,6 +20,7 @@ class Settings(BaseSettings):
         env_prefix="TLSI_",
         case_sensitive=False,
         extra="ignore",
+        protected_namespaces=("settings_",),
     )
 
 

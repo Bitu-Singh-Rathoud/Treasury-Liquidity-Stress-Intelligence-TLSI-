@@ -1,6 +1,6 @@
 from datetime import date
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ForecastPointOut(BaseModel):
@@ -11,6 +11,8 @@ class ForecastPointOut(BaseModel):
 
 
 class ForecastResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     model_version: str
     horizon_days: int = Field(ge=1, le=60)
     points: list[ForecastPointOut]
